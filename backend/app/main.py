@@ -97,19 +97,31 @@ async def match_resume(payload: MatchRequest, db: Session = Depends(get_db)) -> 
     db.refresh(jd)
 
     parsed = resume.parsed_json or parse_resume_text(resume.extracted_text)
-    match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content)
+    match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content, resume_text=resume.extracted_text)
+    ats = compute_ats_score(
+        match["skill_match_pct"],
+        parsed.get("quality_notes", []),
+        semantic_match_pct=match.get("semantic_match_pct"),
+        word_count=parsed.get("word_count", 250)
+    )
 
     analysis = Analysis(
         resume_id=resume.id,
         jd_id=jd.id,
+        ats_score=ats["ats_score"],
         skill_match_pct=match["skill_match_pct"],
         missing_skills=match["missing_skills"],
-        raw_output=match,
+        raw_output={"match": match, "ats": ats},
     )
     db.add(analysis)
     db.commit()
 
-    return match
+    return {
+        **match,
+        "ats": ats,
+        "ats_score": ats["ats_score"],
+        "disclaimer": "Calibrated Dual-Stage ATS score combining lexical keyword fit and semantic vector alignment.",
+    }
 
 
 @app.post("/api/ats-score")
@@ -119,8 +131,13 @@ async def ats_score(payload: AtsScoreRequest, db: Session = Depends(get_db)) -> 
         raise HTTPException(status_code=404, detail="Resume not found")
 
     parsed = resume.parsed_json or parse_resume_text(resume.extracted_text)
-    match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content)
-    ats = compute_ats_score(match["skill_match_pct"], parsed.get("quality_notes", []))
+    match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content, resume_text=resume.extracted_text)
+    ats = compute_ats_score(
+        match["skill_match_pct"],
+        parsed.get("quality_notes", []),
+        semantic_match_pct=match.get("semantic_match_pct"),
+        word_count=parsed.get("word_count", 250)
+    )
 
     analysis = Analysis(
         resume_id=resume.id,
@@ -134,7 +151,13 @@ async def ats_score(payload: AtsScoreRequest, db: Session = Depends(get_db)) -> 
 
     return {
         **ats,
-        "disclaimer": "This is an AI-generated compatibility estimate, not a real ATS vendor score.",
+        "match": match,
+        "match_table": match.get("match_table", []),
+        "skill_match_pct": match.get("skill_match_pct", 0),
+        "semantic_match_pct": match.get("semantic_match_pct", 0),
+        "missing_skills": match.get("missing_skills", []),
+        "matched_skills": match.get("matched_skills", []),
+        "disclaimer": "Calibrated Dual-Stage ATS score combining lexical keyword fit and semantic vector alignment.",
     }
 
 
@@ -147,7 +170,7 @@ async def suggestions(payload: SuggestionsRequest, db: Session = Depends(get_db)
     parsed = resume.parsed_json or parse_resume_text(resume.extracted_text)
     missing = []
     if payload.jd_content:
-        match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content)
+        match = match_resume_to_jd(parsed.get("skills", []), payload.jd_content, resume_text=resume.extracted_text)
         missing = match["missing_skills"]
 
     tips = build_suggestions(missing, parsed.get("quality_notes", []))
@@ -175,16 +198,27 @@ async def interview_questions(payload: InterviewQuestionsRequest, db: Session = 
         jd_id = jd.id
 
     parsed = resume.parsed_json or parse_resume_text(resume.extracted_text)
-    questions = generate_mock_questions(parsed.get("skills", []), jd_content, payload.num_questions_per_category)
-    enhanced = await gemini_service.maybe_enhance_json("Generate interview questions by category", questions)
-    final_questions = enhanced["content"]
+    resume_skills = parsed.get("skills", [])
+    missing_skills = []
+    if jd_content:
+        match_info = match_resume_to_jd(resume_skills, jd_content, resume_text=resume.extracted_text)
+        missing_skills = match_info.get("missing_skills", [])
+
+    llm_res = await gemini_service.generate_contextual_interview_questions(
+        resume_skills=resume_skills,
+        resume_text=resume.extracted_text,
+        jd_text=jd_content,
+        missing_skills=missing_skills,
+        num_per_category=payload.num_questions_per_category
+    )
+    final_questions = llm_res["questions"]
 
     session = InterviewSession(resume_id=resume.id, jd_id=jd_id, questions=final_questions)
     db.add(session)
     db.commit()
     db.refresh(session)
 
-    return {"session_id": session.id, "questions": final_questions, "provider": enhanced["provider"]}
+    return {"session_id": session.id, "questions": final_questions, "provider": llm_res["provider"]}
 
 
 @app.post("/api/interview/evaluate")

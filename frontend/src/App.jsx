@@ -87,11 +87,19 @@ export default function App() {
     }),
     match: () => run('match', async () => {
       const result = await apiService.matchResume(state.resumeId, state.jd);
-      setState((prev) => ({ ...prev, match: result }));
+      setState((prev) => ({
+        ...prev,
+        match: result,
+        ats: result.ats ? { ...result.ats, ats_score: result.ats_score, disclaimer: result.disclaimer } : prev.ats,
+      }));
     }),
     ats: () => run('ats', async () => {
       const result = await apiService.atsScore(state.resumeId, state.jd);
-      setState((prev) => ({ ...prev, ats: result }));
+      setState((prev) => ({
+        ...prev,
+        ats: result,
+        match: result.match || (result.match_table ? result : prev.match),
+      }));
     }),
     suggestions: () => run('suggestions', async () => {
       const result = await apiService.suggestions(state.resumeId, state.jd);

@@ -1,0 +1,73 @@
+{
+  "benchmark_pairs_count": 6,
+  "metrics": {
+    "legacy": {
+      "precision": 54.24,
+      "recall": 53.5,
+      "f1": 50.62,
+      "mae": 0.16,
+      "latency_ms": 0.03
+    },
+    "tfidf": {
+      "mae": 0.532,
+      "latency_ms": 26.81
+    },
+    "proposed_hybrid": {
+      "precision": 44.6,
+      "recall": 92.5,
+      "f1": 60.08,
+      "mae": 0.079,
+      "latency_ms": 11865.95
+    }
+  },
+  "per_pair_results": [
+    {
+      "id": "PAIR_01",
+      "domain": "Full Stack Web",
+      "ground_truth_suitability": 0.88,
+      "legacy_ats": 98,
+      "hybrid_ats": 85.05,
+      "hybrid_match_score": 89.06
+    },
+    {
+      "id": "PAIR_02",
+      "domain": "Machine Learning & AI",
+      "ground_truth_suitability": 0.92,
+      "legacy_ats": 98,
+      "hybrid_ats": 78.54,
+      "hybrid_match_score": 82.22
+    },
+    {
+      "id": "PAIR_03",
+      "domain": "Cloud & DevOps",
+      "ground_truth_suitability": 0.9,
+      "legacy_ats": 98,
+      "hybrid_ats": 85.57,
+      "hybrid_match_score": 89.69
+    },
+    {
+      "id": "PAIR_04",
+      "domain": "Backend Systems",
+      "ground_truth_suitability": 0.89,
+      "legacy_ats": 98,
+      "hybrid_ats": 83.92,
+      "hybrid_match_score": 87.67
+    },
+    {
+      "id": "PAIR_05",
+      "domain": "Domain Mismatch (Control 1)",
+      "ground_truth_suitability": 0.08,
+      "legacy_ats": 35,
+      "hybrid_ats": 25.0,
+      "hybrid_match_score": 4.25
+    },
+    {
+      "id": "PAIR_06",
+      "domain": "Partial Match (Junior Full Stack)",
+      "ground_truth_suitability": 0.28,
+      "legacy_ats": 64.0,
+      "hybrid_ats": 32.23,
+      "hybrid_match_score": 33.08
+    }
+  ]
+}

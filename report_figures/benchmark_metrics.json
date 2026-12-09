@@ -1,0 +1,164 @@
+{
+  "benchmark_pairs": 12,
+  "cold_start_latency_ms": 21583.42,
+  "models": {
+    "legacy": {
+      "precision": 63.24,
+      "recall": 50.57,
+      "f1": 53.45,
+      "mae": 0.126,
+      "rmse": 0.147,
+      "pearson_r": 0.972,
+      "warm_latency_ms": 0.03,
+      "substring_collisions": 6
+    },
+    "tfidf": {
+      "mae": 0.532,
+      "warm_latency_ms": 7.58
+    },
+    "proposed_hybrid": {
+      "precision": 56.1,
+      "recall": 90.89,
+      "f1": 67.76,
+      "mae": 0.033,
+      "rmse": 0.048,
+      "pearson_r": 0.992,
+      "warm_latency_ms": 73.67,
+      "substring_collisions": 0
+    }
+  },
+  "per_pair": [
+    {
+      "id": "PAIR_01",
+      "domain": "Full Stack Web (Senior)",
+      "ground_truth": 0.88,
+      "legacy_ats": 98,
+      "hybrid_ats": 84.8,
+      "hybrid_suitability": 0.848,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 79.55,
+      "latency_ms": 206.62
+    },
+    {
+      "id": "PAIR_02",
+      "domain": "Machine Learning & AI",
+      "ground_truth": 0.92,
+      "legacy_ats": 98,
+      "hybrid_ats": 78.54,
+      "hybrid_suitability": 0.7854000000000001,
+      "lexical_match_pct": 88.89,
+      "semantic_match_pct": 76.76,
+      "latency_ms": 63.84
+    },
+    {
+      "id": "PAIR_03",
+      "domain": "Cloud & DevOps",
+      "ground_truth": 0.9,
+      "legacy_ats": 98,
+      "hybrid_ats": 85.57,
+      "hybrid_suitability": 0.8556999999999999,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 81.26,
+      "latency_ms": 67.88
+    },
+    {
+      "id": "PAIR_04",
+      "domain": "Backend Systems (Go/Java)",
+      "ground_truth": 0.89,
+      "legacy_ats": 98,
+      "hybrid_ats": 83.92,
+      "hybrid_suitability": 0.8392000000000001,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 77.59,
+      "latency_ms": 63.59
+    },
+    {
+      "id": "PAIR_05",
+      "domain": "Data Engineering",
+      "ground_truth": 0.87,
+      "legacy_ats": 98,
+      "hybrid_ats": 85.87,
+      "hybrid_suitability": 0.8587,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 81.93,
+      "latency_ms": 67.41
+    },
+    {
+      "id": "PAIR_06",
+      "domain": "Mobile App Development",
+      "ground_truth": 0.86,
+      "legacy_ats": 98,
+      "hybrid_ats": 86.67,
+      "hybrid_suitability": 0.8667,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 83.72,
+      "latency_ms": 77.78
+    },
+    {
+      "id": "PAIR_07",
+      "domain": "Cybersecurity & DevSecOps",
+      "ground_truth": 0.84,
+      "legacy_ats": 98,
+      "hybrid_ats": 85.65,
+      "hybrid_suitability": 0.8565,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 81.45,
+      "latency_ms": 75.36
+    },
+    {
+      "id": "PAIR_08",
+      "domain": "Frontend Web (Vue/React)",
+      "ground_truth": 0.85,
+      "legacy_ats": 98,
+      "hybrid_ats": 86.75,
+      "hybrid_suitability": 0.8675,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 83.88,
+      "latency_ms": 60.16
+    },
+    {
+      "id": "PAIR_09",
+      "domain": "Partial Match (Junior Full Stack)",
+      "ground_truth": 0.28,
+      "legacy_ats": 64.0,
+      "hybrid_ats": 32.23,
+      "hybrid_suitability": 0.3223,
+      "lexical_match_pct": 14.29,
+      "semantic_match_pct": 48.45,
+      "latency_ms": 54.14
+    },
+    {
+      "id": "PAIR_10",
+      "domain": "QA & Test Automation",
+      "ground_truth": 0.83,
+      "legacy_ats": 98,
+      "hybrid_ats": 83.02,
+      "hybrid_suitability": 0.8301999999999999,
+      "lexical_match_pct": 100.0,
+      "semantic_match_pct": 75.61,
+      "latency_ms": 58.51
+    },
+    {
+      "id": "PAIR_11",
+      "domain": "Domain Mismatch (Design vs Backend)",
+      "ground_truth": 0.08,
+      "legacy_ats": 15,
+      "hybrid_ats": 25.0,
+      "hybrid_suitability": 0.083,
+      "lexical_match_pct": 0.0,
+      "semantic_match_pct": 7.72,
+      "latency_ms": 46.45
+    },
+    {
+      "id": "PAIR_12",
+      "domain": "Cross-Domain Mismatch (Marketing vs ML)",
+      "ground_truth": 0.05,
+      "legacy_ats": 15,
+      "hybrid_ats": 25.0,
+      "hybrid_suitability": 0.083,
+      "lexical_match_pct": 0.0,
+      "semantic_match_pct": 37.32,
+      "latency_ms": 42.29
+    }
+  ]
+}

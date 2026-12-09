@@ -22,12 +22,17 @@ export function JdMatchPage({
   loadingBy,
   errorBy,
 }) {
-  const matchTable = asArray(state.match?.match_table);
-  const matchedSkills = matchTable.filter((item) => item.status === 'Found').map((item) => item.requirement);
-  const missingSkills = asArray(state.match?.missing_skills);
+  const matchData = state.match || state.ats?.match || (state.ats?.match_table ? state.ats : null);
+  const matchTable = asArray(matchData?.match_table);
+  const matchedSkills = matchTable.length > 0
+    ? matchTable.filter((item) => item.status === 'Found').map((item) => item.requirement)
+    : asArray(matchData?.matched_skills);
+  const missingSkills = asArray(matchData?.missing_skills || state.ats?.missing_skills);
   const suggestions = asArray(state.suggestions?.suggestions);
-  const score = safeScore(state.match?.skill_match_pct);
-  const atsScore = safeScore(state.ats?.ats_score);
+  const hybridScore = safeScore(matchData?.hybrid_match_score);
+  const lexicalScore = safeScore(matchData?.skill_match_pct ?? state.match?.skill_match_pct);
+  const score = hybridScore ?? lexicalScore;
+  const atsScore = safeScore(state.ats?.ats_score ?? state.match?.ats_score ?? matchData?.ats_score);
 
   return (
     <div className="page-grid">
@@ -51,9 +56,18 @@ export function JdMatchPage({
       {(loadingBy.match || loadingBy.ats || loadingBy.suggestions) ? <LoadingState label="Analyzing alignment with target role..." /> : null}
 
       <MetricGrid>
-        <ScoreCard label="JD Match" value={score == null ? null : Math.round(score)} helper={scoreLabel(score)} />
+        <ScoreCard
+          label="JD Match"
+          value={score == null ? null : Math.round(score)}
+          helper={matchTable.length ? `${matchedSkills.length} of ${matchTable.length} requirements matched` : scoreLabel(score)}
+        />
         <ScoreCard label="ATS Compatibility" value={atsScore == null ? null : Math.round(atsScore)} helper={scoreLabel(atsScore)} />
-        <ScoreCard label="Missing Skills" value={missingSkills.length} helper="Gaps to address" max={null} />
+        <ScoreCard
+          label="Missing Skills"
+          value={missingSkills.length}
+          helper={matchTable.length ? `${missingSkills.length} of ${matchTable.length} to address` : "Gaps to address"}
+          max={null}
+        />
       </MetricGrid>
 
       <Card>
